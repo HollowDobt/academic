@@ -3,7 +3,8 @@ FROM nginx:1.28-alpine
 LABEL ink.hollow.service="homepage"
 
 COPY deploy/nginx.conf /etc/nginx/nginx.conf
-COPY --chown=nginx:nginx dist/ /usr/share/nginx/html/
+COPY --chown=nginx:nginx *.html *.js *.css /usr/share/nginx/html/
+COPY --chown=nginx:nginx assets/ /usr/share/nginx/html/assets/
 
 RUN test -f /usr/share/nginx/html/index.html \
     && test -f /usr/share/nginx/html/profile.js \
