@@ -30,6 +30,17 @@ const make = (tag, className, value) => {
  if (value !== undefined && value !== null) node.textContent = value;
  return node;
 };
+// Only the configured Markdown parser supplies HTML; identity and dates stay text.
+const makeInline = (tag, className, value) => {
+ const node = make(tag, className);
+ node.innerHTML = window.hollowMarkdown.renderInline(value);
+ return node;
+};
+const makeDescription = (className, value, tag = 'div') => {
+ const node = make(tag, ['markdown-body', className].filter(Boolean).join(' '));
+ node.innerHTML = window.hollowMarkdown.render(value);
+ return node;
+};
 const validItems = entries => Array.isArray(entries) ? entries.filter(e => e && typeof e.title === 'string' && e.title.trim()) : [];
 const strings = values => Array.isArray(values) ? values.filter(x => typeof x === 'string' && x.trim()) : [];
 const period = item => [item.start, item.end].filter(Boolean).join(' – ') || item.year || item.date || '';
@@ -109,33 +120,35 @@ function researchFigure(source, alt, caption, inline = false) {
   }, { once: true });
  }
  figure.append(frame);
- if (caption) figure.append(make('figcaption', '', caption));
+ if (caption) figure.append(makeInline('figcaption', '', caption));
  return figure;
 }
 function addBlocks(parent, blocks) {
  if (!Array.isArray(blocks)) return;
  for (const block of blocks) {
-  if (typeof block === 'string' && block.trim()) parent.append(make('p', '', block));
+  if (typeof block === 'string' && block.trim()) parent.append(makeDescription('', block));
   else if (block?.image && typeof block.image === 'string') parent.append(researchFigure(block.image, block.alt, block.caption, true));
-  else if (block?.heading) parent.append(make('h4', '', block.heading));
+  else if (block?.heading) parent.append(makeInline('h4', '', block.heading));
   else if (Array.isArray(block?.items)) {
    const list = make('ul');
-   for (const item of strings(block.items)) list.append(make('li', '', item));
+   for (const item of strings(block.items)) list.append(makeDescription('', item, 'li'));
    parent.append(list);
   }
  }
 }
 function addDetails(parent, item) {
- if (!Array.isArray(item.detail) || !item.detail.length) return;
+ const blocks = typeof item.detail === 'string' ? [item.detail] : item.detail;
+ if (!Array.isArray(blocks) || !blocks.length) return;
  const disclosure = make('details');
- disclosure.append(make('summary', '', item.detailTitle || 'Details'));
+ disclosure.append(makeInline('summary', '', item.detailTitle || 'Details'));
  const body = make('div', 'expanded');
- addBlocks(body, item.detail);
+ addBlocks(body, blocks);
  disclosure.append(body);
  parent.append(disclosure);
 }
 function renderAbout(p) {
- if (Array.isArray(p.about)) byId('about-content').replaceChildren(...strings(p.about).map(t => make('p', '', t)));
+ const about = typeof p.about === 'string' ? [p.about] : p.about;
+ if (Array.isArray(about)) byId('about-content').replaceChildren(...strings(about).map(t => makeDescription('', t)));
  if (Array.isArray(p.interests)) {
   const interests = p.interests.map(item => typeof item === 'string' ? { title: item } : item)
    .filter(item => item && typeof item.title === 'string' && item.title.trim());
@@ -143,11 +156,11 @@ function renderAbout(p) {
   byId('interest-list').replaceChildren(...interests.map(item => {
    const row = make('li');
    if (!item.detail) {
-    row.append(make('span', 'interest-plain', item.title));
+    row.append(makeInline('span', 'interest-plain', item.title));
     return row;
    }
    const disclosure = make('details');
-   disclosure.append(make('summary', '', item.title), make('p', 'interest-detail', item.detail));
+   disclosure.append(makeInline('summary', '', item.title), makeDescription('interest-detail', item.detail));
    row.append(disclosure);
    return row;
   }));
@@ -161,15 +174,15 @@ function renderTimeline(key, entries) {
   const row = make('li', 'timeline-entry');
   row.append(make('div', 'timeline-date', period(item)));
   const content = make('div', 'timeline-content');
-  content.append(make('h3', '', item.title));
+  content.append(makeInline('h3', '', item.title));
   const subtitle = item.subtitle;
-  if (subtitle) content.append(make('p', 'timeline-subtitle', subtitle));
-  if (item.location) content.append(make('p', 'timeline-location', item.location));
-  if (item.advisor) content.append(make('p', 'timeline-location', 'Advisor: ' + item.advisor));
-  if (item.summary) content.append(make('p', 'timeline-description', item.summary));
+  if (subtitle) content.append(makeInline('p', 'timeline-subtitle', subtitle));
+  if (item.location) content.append(makeInline('p', 'timeline-location', item.location));
+  if (item.advisor) content.append(makeInline('p', 'timeline-location', 'Advisor: ' + item.advisor));
+  if (item.summary) content.append(makeDescription('timeline-description', item.summary));
   if (strings(item.details).length) {
    const details = make('ul', 'timeline-details');
-   for (const detail of strings(item.details)) details.append(make('li', '', detail));
+   for (const detail of strings(item.details)) details.append(makeDescription('', detail, 'li'));
    content.append(details);
   }
   addLinks(content, item.links);
@@ -180,21 +193,21 @@ function renderTimeline(key, entries) {
 function researchEntry(item) {
  const article = make('article', 'entry research-entry');
  const header = make('div', 'research-header');
- header.append(make('h3', 'research-title', item.title));
+ header.append(makeInline('h3', 'research-title', item.title));
  if (period(item)) header.append(make('span', 'year research-date', period(item)));
  const supervisor = typeof item.supervisor === 'string' ? item.supervisor.trim() : '';
  const place = typeof item.place === 'string' ? item.place.trim() : '';
- if (supervisor) header.append(make('p', 'meta research-supervisor', 'Supervisor: ' + supervisor));
- if (place) header.append(make('p', 'meta research-place', place));
+ if (supervisor) header.append(makeInline('p', 'meta research-supervisor', 'Supervisor: ' + supervisor));
+ if (place) header.append(makeInline('p', 'meta research-place', place));
  article.append(header);
  const withFigure = item.image !== false;
  const body = make('div', 'research-body' + (withFigure ? ' with-figure' : ''));
  if (withFigure) body.append(researchFigure(item.image, item.imageAlt || item.title, item.imageCaption));
  const content = make('div', 'entry-content');
- if (item.summary) content.append(make('p', '', item.summary));
+ if (item.summary) content.append(makeDescription('', item.summary));
  if (strings(item.details).length) {
   const list = make('ul', 'entry-bullets');
-  for (const detail of strings(item.details)) list.append(make('li', '', detail));
+  for (const detail of strings(item.details)) list.append(makeDescription('', detail, 'li'));
   content.append(list);
  }
  addLinks(content, item.links, 'entry-links research-links');
@@ -213,19 +226,19 @@ function workEntry(item, publication = false) {
  }
  const content = make('div', 'entry-content');
  const titleRow = make('div', 'entry-header');
- titleRow.append(make('h3', '', item.title));
+ titleRow.append(makeInline('h3', '', item.title));
  if (period(item)) titleRow.append(make('span', 'year', period(item)));
  content.append(titleRow);
  if (publication && item.authors) {
-  content.append(make('p', 'authors', Array.isArray(item.authors) ? item.authors.join(', ') : item.authors));
+  content.append(makeInline('p', 'authors', Array.isArray(item.authors) ? item.authors.join(', ') : item.authors));
  }
  const meta = publication ? [item.venue, item.status] : [item.subtitle, item.status, item.location];
- if (meta.some(Boolean)) content.append(make('p', 'meta', meta.filter(Boolean).join(' · ')));
- if (item.advisor) content.append(make('p', 'meta', 'Advisor: ' + item.advisor));
- if (item.summary) content.append(make('p', '', item.summary));
+ if (meta.some(Boolean)) content.append(makeInline('p', 'meta', meta.filter(Boolean).join(' · ')));
+ if (item.advisor) content.append(makeInline('p', 'meta', 'Advisor: ' + item.advisor));
+ if (item.summary) content.append(makeDescription('', item.summary));
  if (strings(item.details).length) {
   const list = make('ul', 'entry-bullets');
-  for (const detail of strings(item.details)) list.append(make('li', '', detail));
+  for (const detail of strings(item.details)) list.append(makeDescription('', detail, 'li'));
   content.append(list);
  }
  addLinks(content, item.links);
@@ -246,7 +259,7 @@ function renderNews(entries) {
  byId('news-list').replaceChildren(...items.map(item => {
   const row = make('li', 'news-entry');
   row.append(make('span', 'news-date', item.date || ''));
-  const content = make('div', 'news-content', item.text);
+  const content = makeDescription('news-content', item.text);
   addLinks(content, item.links);
   row.append(content);
   return row;
@@ -276,17 +289,23 @@ function renderAwards(entries) {
  byId('awards-list').replaceChildren(...(items.length ? items : sampleAwards).map(item => {
   const row = make('li', 'award-entry');
   const heading = make('div', 'award-heading');
-  heading.append(make('span', 'award-title', item.title));
+  const primary = make('div', 'award-primary');
+  primary.append(makeInline('span', 'award-title', item.title));
+  const distinction = [item.subtitle, item.distinction].filter(Boolean).join(' · ');
+  if (distinction) primary.append(makeInline('p', 'award-meta', distinction));
+  heading.append(primary);
   const date = period(item) || item.awarded;
-  if (date) heading.append(make('span', 'award-date', date));
+  const provenance = make('div', 'award-provenance');
+  if (date) provenance.append(make('span', 'award-date', date));
+  if (item.issuer) provenance.append(makeInline('p', 'award-meta award-issuer', item.issuer));
+  if (item.awarded && item.awarded !== date)
+   provenance.append(make('p', 'award-meta', 'Awarded ' + item.awarded));
+  if (provenance.childElementCount) heading.append(provenance);
   row.append(heading);
-  const meta = [item.issuer || item.subtitle, item.distinction,
-   item.awarded && item.awarded !== date ? 'Awarded ' + item.awarded : ''].filter(Boolean).join(' · ');
-  if (meta) row.append(make('p', 'award-meta', meta));
-  if (item.summary) row.append(make('p', 'award-description', item.summary));
+  if (item.summary) row.append(makeDescription('award-description', item.summary));
   if (strings(item.details).length) {
    const list = make('ul', 'award-details');
-   for (const detail of strings(item.details)) list.append(make('li', '', detail));
+   for (const detail of strings(item.details)) list.append(makeDescription('', detail, 'li'));
    row.append(list);
   }
   addLinks(row, item.links);

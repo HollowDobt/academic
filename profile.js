@@ -1,5 +1,8 @@
 /*
  * Academic homepage content. Edit this file; no build step required.
+ * Descriptions support Markdown: **bold**, *italic*, [label](https://example.com),
+ * lists, code blocks and tables. Use template literals for multiline descriptions.
+ * Raw HTML is displayed as text. Dates, names and URLs remain plain text.
  * Leave unused fields empty. Empty sections are hidden automatically.
  */
 window.hollowProfile = {
@@ -25,13 +28,15 @@ window.hollowProfile = {
     }
   },
 
-  // Each string is one paragraph.
+  // Each string is a Markdown block. A single multiline string also works.
+  // A newline (\n or a literal newline in a template string) makes a line break.
+  // A blank line starts a new paragraph.
   about: [
-    "I am an undergraduate in Mechanical Engineering at Zhejiang University. My research interests lie in embodied intelligence and multi-agent systems, particularly how autonomous agents acquire intrinsic goals and capabilities through continuous interaction with their environment and one another. My technical background bridges software and hardware, spanning programming, control systems, mechanical design, and manufacturing."
+    `I am an undergraduate in *Mechanical Engineering* at *Zhejiang University*. My research interests lie in **multi-agent systems** and **embodied intelligence**, particularly how autonomous agents acquire intrinsic goals and capabilities through continuous interaction with their environment and one another.\n\n My technical background bridges software and hardware, spanning *programming*, *control systems*, *mechanical design*, and *manufacturing*.`
   ],
 
   // A topic can be a string or { title, detail }; detail is optional.
-  // Clicking a topic reveals one short supplementary paragraph.
+  // Clicking a topic reveals its Markdown description.
   interests: [
     // {
     //   title: "Embodied intelligence and lifelong learning",
@@ -71,12 +76,12 @@ window.hollowProfile = {
   research: [
     {
       "title": "Underwater articulated robot",
-      "image": false,
+      "image": "",
       "imageAlt": "",
       "imageCaption": "",
       "supervisor": "Li Qiaofeng",
       "place": "PCI Lab, Zhejiang University",
-      "summary": "Designed and built a modular underwater snake robot from scratch (covering mechanical structure, fabrication, electronics, and control software) to study adaptive locomotion. Following initial CPG-based swimming experiments, current work focuses on fault-tolerant gait reorganization in multi-joint systems under actuator failure and dynamic disturbances.",
+      "summary": "Designed and built a modular underwater snake robot from scratch (covering mechanical structure, fabrication, electronics, and control software) to study adaptive locomotion.\n\n Following initial CPG-based swimming experiments, current work focuses on **fault-tolerant gait reorganization in multi-joint systems** under actuator failure and dynamic disturbances.",
       "links": [
         // { label: "Paper", url: "https://" },
         // { label: "Code", url: "a" },
@@ -101,8 +106,8 @@ window.hollowProfile = {
   // { title: "", subtitle: "", location: "", start: "", end: "", details: [] }
   education: [
     {
-      "title": "Zhejiang University",
-      "subtitle": "Bachelor in Mechanical Engineering",
+      "title": "**Zhejiang University**",
+      "subtitle": "*Bachelor* in *Mechanical Engineering*",
       "location": "Hangzhou, China",
       "start": "Sep 2024",
       "end": "Jun 2028 (Expected)",
@@ -119,12 +124,12 @@ window.hollowProfile = {
   // Example rows disappear automatically as soon as a real record is added.
   awards: [
     {
-      title: "Zhongcaoji Scholarship (Zhejiang University)",       // Award or achievement name
-      issuer: "",      // Awarding institution or competition organizer
+      title: "Zhongcaoji Scholarship",       // Award or achievement name
+      issuer: "Zhejiang University",      // Awarding institution or competition organizer
       distinction: "", // e.g. award level, placement, or rank
       start: "",       // e.g. "Sep 2025"
       end: "",         // e.g. "Jun 2026"
-      awarded: "2026",     // Optional date of conferment
+      awarded: "Nov 2026",     // Optional date of conferment
       summary: "",     // Brief description of the achievement
       details: [],     // Optional additional facts
       links: [],       // { label: "Certificate", url: "assets/certificate.pdf" }
