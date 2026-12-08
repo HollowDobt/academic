@@ -46,9 +46,9 @@ summary{color:var(--link);display:list-item;line-height:1.65;font-size:15.5px;wi
 @media(max-width:850px){.primary-nav{gap:20px}.timeline{column-gap:15px}}
 @media(max-width:620px){.masthead-inner{gap:7px}.primary-nav{gap:clamp(8px,2vw,15px)}.primary-nav a{font-size:clamp(11px,2.8vw,14px)}}
 
-/* Keep a comfortable reading width while preserving the profile column. */
-.masthead-inner{max-width:1240px;padding-inline:42px}
-.layout{max-width:1240px;padding:52px 42px 50px;grid-template-columns:310px minmax(0,1fr);gap:56px}
+/* Keep the profile and reading column in a compact, centered layout. */
+.masthead-inner{max-width:1040px;padding-inline:42px}
+.layout{max-width:1040px;padding:52px 42px 50px;grid-template-columns:280px minmax(0,1fr);gap:46px}
 .sidebar,.profile-info,main{min-width:0}
 .profile-info{container-type:inline-size}
 .name{font-size:40px;letter-spacing:-.027em;line-height:1.12;overflow-wrap:anywhere;text-wrap:balance;margin-bottom:12px}
@@ -59,7 +59,7 @@ summary{color:var(--link);display:list-item;line-height:1.65;font-size:15.5px;wi
 .personal-links{display:grid;grid-template-columns:repeat(2,max-content);justify-content:start;max-width:100%;column-gap:22px}
 .personal-links a{max-width:100%}
 .personal-links a span{overflow-wrap:anywhere}
-main{max-width:790px;width:100%;container:main-content / inline-size}
+main{max-width:630px;width:100%;container:main-content / inline-size}
 #about-content .markdown-body p+p{margin-top:1em}
 #about-content .markdown-body+.markdown-body{margin-top:1em}
 .interest-block{margin-top:22px}
@@ -85,7 +85,7 @@ main{max-width:790px;width:100%;container:main-content / inline-size}
 .activity-group+.activity-group{margin-top:20px}
 .activity-group>h3{margin-bottom:14px}
 .activity-group .entry h3{font-weight:400;font-size:17px}
-@media(max-width:1100px){.layout{grid-template-columns:270px minmax(0,1fr);gap:40px;padding-inline:32px}.masthead-inner{padding-inline:32px}.portrait{width:168px;height:168px}.interest-list{column-gap:22px}}
+@media(max-width:1040px){.layout{grid-template-columns:250px minmax(0,1fr);gap:34px;padding-inline:32px}.masthead-inner{padding-inline:32px}.portrait{width:168px;height:168px}.interest-list{column-gap:22px}}
 @media(max-width:900px){.layout{grid-template-columns:225px minmax(0,1fr);gap:30px;padding-inline:27px}.masthead-inner{padding-inline:27px}.portrait{width:150px;height:150px}.interest-list{grid-template-columns:1fr}.name{font-size:32px}}
 @media(max-width:760px){.layout{display:block;padding:30px 25px 35px}.masthead-inner{padding-inline:25px}.sidebar{position:static;display:grid;grid-template-columns:112px minmax(0,1fr);gap:9px 20px;padding:0 0 24px;margin-bottom:28px}.portrait{width:112px;height:112px;grid-row:1/3;margin:0}.profile-info{align-self:start}.name{font-size:34px;margin-bottom:8px}.personal-links{grid-column:2;flex-direction:row;align-items:center;flex-wrap:wrap;gap:7px 16px;margin:0}.interest-list{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:22px}.alias{margin-top:-4px}.affiliation{font-size:14px}.primary-nav a{font-size:14px}}
 @media(max-width:520px){.layout{padding-inline:20px}.sidebar{grid-template-columns:94px minmax(0,1fr);gap:8px 16px}.portrait{width:94px;height:94px}.name{font-size:clamp(25px,6.6vw,33px);line-height:1.15;overflow-wrap:anywhere}.interest-list{grid-template-columns:1fr;row-gap:2px}.news-entry{grid-template-columns:1fr;gap:1px;padding:8px 0}.illustrated-entry{grid-template-columns:1fr;gap:11px}.entry-image{width:100%;max-height:160px;object-fit:contain}.entry-header{gap:9px}.primary-nav a{font-size:12px}.primary-nav{gap:13px}.masthead-inner{padding-inline:20px}}
